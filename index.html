@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="ur-Latn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Zehn — Personality Test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#181222;
+    --surface:#241B36;
+    --surface-2:#2C2242;
+    --text:#F3EEE3;
+    --text-muted:#A99BC4;
+    --gold:#E3A857;
+    --rose:#C97B84;
+    --teal:#6FA8A0;
+    --hairline: rgba(243,238,227,0.1);
+    --radius: 22px;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Work Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  .aura{
+    position:fixed;
+    inset:-20%;
+    z-index:0;
+    pointer-events:none;
+    background:
+      radial-gradient(circle at 30% 20%, hsla(var(--aura-hue,255),45%,45%,0.35), transparent 55%),
+      radial-gradient(circle at 75% 75%, hsla(var(--aura-hue2,345),40%,45%,0.25), transparent 50%);
+    filter:blur(60px);
+    transition:background 1.1s ease;
+  }
+
+  #app{
+    position:relative;
+    z-index:1;
+    min-height:100dvh;
+    display:flex;
+    justify-content:center;
+    padding:28px 16px 40px;
+  }
+
+  .shell{
+    width:100%;
+    max-width:460px;
+    display:flex;
+    flex-direction:column;
+    min-height:calc(100dvh - 68px);
+  }
+
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:22px;
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+  }
+  .topbar .brand{ color:var(--gold); }
+  .link-btn{
+    appearance:none;
+    background:transparent;
+    border:1px solid var(--hairline);
+    border-radius:100px;
+    padding:6px 12px;
+    font-family:'Space Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    cursor:pointer;
+    transition:border-color .18s ease, color .18s ease;
+  }
+  .link-btn:hover{ color:var(--gold); border-color:var(--gold); }
+
+  .progress-ticks{
+    display:flex;
+    gap:4px;
+    margin-bottom:26px;
+  }
+  .tick{
+    flex:1;
+    height:3px;
+    border-radius:2px;
+    background:var(--hairline);
+    transition:background .35s ease;
+  }
+  .tick.done{ background:var(--gold); }
+  .tick.current{ background:var(--rose); }
+
+  .screen{ flex:1; display:flex; flex-direction:column; }
+  .hidden{ display:none !important; }
+
+  /* ---------- START SCREEN ---------- */
+  #screen-start{ justify-content:center; text-align:center; gap:18px; }
+  .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--rose);
+  }
+  h1.title-hero{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:clamp(34px,9vw,44px);
+    line-height:1.08;
+    margin:6px 0 4px;
+  }
+  .subtitle{
+    color:var(--text-muted);
+    font-size:15px;
+    line-height:1.6;
+    max-width:36ch;
+    margin:0 auto 8px;
+  }
+  .meta-row{
+    display:flex;
+    justify-content:center;
+    gap:18px;
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    color:var(--text-muted);
+    margin-bottom:6px;
+  }
+  .meta-row span b{ color:var(--text); }
+
+  .btn{
+    appearance:none;
+    border:none;
+    cursor:pointer;
+    font-family:'Work Sans', sans-serif;
+    font-weight:600;
+    font-size:15.5px;
+    border-radius:100px;
+    padding:16px 28px;
+    transition:transform .15s ease, background .2s ease, opacity .2s ease;
+  }
+  .btn:active{ transform:scale(0.97); }
+  .btn-primary{
+    background:var(--gold);
+    color:#251A12;
+  }
+  .btn-primary:hover{ background:#eab868; }
+  .btn-ghost{
+    background:transparent;
+    color:var(--text-muted);
+    border:1px solid var(--hairline);
+  }
+  .btn-ghost:hover{ color:var(--text); border-color:var(--text-muted); }
+  .btn-block{ width:100%; }
+
+  .name-field{ text-align:left; margin-top:20px; }
+  .name-label{
+    display:block;
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    margin-bottom:8px;
+  }
+  .name-input{
+    width:100%;
+    background:var(--surface);
+    border:1px solid var(--hairline);
+    border-radius:14px;
+    padding:14px 16px;
+    font-family:'Work Sans', sans-serif;
+    font-size:15px;
+    color:var(--text);
+    outline:none;
+    transition:border-color .18s ease;
+  }
+  .name-input::placeholder{ color:var(--text-muted); opacity:0.7; }
+  .name-input:focus{ border-color:var(--gold); }
+  .name-input.error{ border-color:var(--rose); }
+  .name-hint{
+    font-size:12px;
+    color:var(--rose);
+    margin:6px 2px 0;
+    font-family:'Space Mono', monospace;
+    display:none;
+  }
+  .name-hint.show{ display:block; }
+
+  .start-actions{ display:flex; flex-direction:column; gap:10px; margin-top:18px; }
+  .resume-note{
+    font-size:12.5px;
+    color:var(--text-muted);
+    font-family:'Space Mono', monospace;
+  }
+
+  /* ---------- QUIZ SCREEN ---------- */
+  .q-count{
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    color:var(--text-muted);
+    margin-bottom:10px;
+  }
+  .q-card{
+    background:linear-gradient(160deg, var(--surface), var(--surface-2));
+    border:1px solid var(--hairline);
+    border-radius:var(--radius);
+    padding:28px 24px 24px;
+    box-shadow:0 20px 50px -20px rgba(0,0,0,0.6);
+    animation:cardIn .38s ease;
+  }
+  @keyframes cardIn{
+    from{ opacity:0; transform:translateY(10px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  .q-text{
+    font-family:'Fraunces', serif;
+    font-weight:500;
+    font-size:22px;
+    line-height:1.35;
+    margin:0 0 22px;
+  }
+  .options{ display:flex; flex-direction:column; gap:10px; }
+  .option{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    text-align:left;
+    width:100%;
+    background:rgba(243,238,227,0.03);
+    border:1px solid var(--hairline);
+    border-radius:14px;
+    padding:14px 16px;
+    color:var(--text);
+    font-family:'Work Sans', sans-serif;
+    font-size:15px;
+    line-height:1.4;
+    cursor:pointer;
+    transition:border-color .18s ease, background .18s ease, transform .12s ease;
+  }
+  .option:hover{ border-color:var(--gold); background:rgba(227,168,87,0.07); }
+  .option:active{ transform:scale(0.985); }
+  .option.selected{ border-color:var(--gold); background:rgba(227,168,87,0.14); }
+  .opt-tag{
+    flex:none;
+    width:26px; height:26px;
+    border-radius:8px;
+    background:var(--surface-2);
+    border:1px solid var(--hairline);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    color:var(--text-muted);
+  }
+  .option.selected .opt-tag{ background:var(--gold); color:#251A12; border-color:var(--gold); }
+
+  /* ---------- RESULT SCREEN ---------- */
+  .result-hero{ text-align:center; padding:6px 4px 26px; }
+  .result-eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--rose);
+    margin-bottom:8px;
+  }
+  .result-title{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:clamp(30px,8vw,38px);
+    line-height:1.12;
+    margin:0 0 12px;
+  }
+  .result-desc{
+    color:var(--text-muted);
+    font-size:15px;
+    line-height:1.65;
+    max-width:38ch;
+    margin:0 auto;
+  }
+
+  .section-label{
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin:0 0 14px;
+  }
+  .section{ margin-bottom:30px; }
+
+  .trait-row{ margin-bottom:12px; }
+  .trait-row-top{
+    display:flex; justify-content:space-between;
+    font-size:13.5px; margin-bottom:6px;
+  }
+  .trait-row-top .val{ font-family:'Space Mono', monospace; color:var(--text-muted); font-size:12px; }
+  .trait-bar-track{
+    height:8px; border-radius:6px;
+    background:rgba(243,238,227,0.06);
+    overflow:hidden;
+  }
+  .trait-bar-fill{
+    height:100%; border-radius:6px;
+    background:linear-gradient(90deg, var(--rose), var(--gold));
+    width:0%;
+    transition:width .8s ease;
+  }
+
+  .sw-grid{ display:flex; flex-direction:column; gap:12px; }
+  .sw-card{
+    background:var(--surface);
+    border:1px solid var(--hairline);
+    border-radius:16px;
+    padding:16px 18px;
+  }
+  .sw-card.strength{ border-left:3px solid var(--teal); }
+  .sw-card.weakness{ border-left:3px solid var(--rose); }
+  .sw-card .sw-kicker{
+    font-family:'Space Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    margin-bottom:6px;
+  }
+  .sw-card p{ margin:0; font-size:14.5px; line-height:1.55; }
+
+  .recap-list{ display:flex; flex-direction:column; gap:10px; }
+  .recap-item{
+    background:var(--surface);
+    border:1px solid var(--hairline);
+    border-radius:14px;
+    padding:14px 16px;
+  }
+  .recap-q{
+    font-size:13px;
+    color:var(--text-muted);
+    margin:0 0 6px;
+  }
+  .recap-a{
+    font-size:14.5px;
+    font-weight:600;
+    margin:0 0 6px;
+  }
+  .recap-meaning{
+    font-size:12.5px;
+    color:var(--gold);
+    margin:0;
+    line-height:1.5;
+  }
+
+  .result-actions{ display:flex; flex-direction:column; gap:10px; margin-top:8px; }
+  .result-name{
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    color:var(--text-muted);
+    margin:0 0 4px;
+  }
+
+  /* ---------- RECORDS SCREEN ---------- */
+  .records-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:18px;
+  }
+  .records-header h2{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:24px;
+    margin:0;
+  }
+  .records-empty{
+    color:var(--text-muted);
+    font-size:14px;
+    text-align:center;
+    padding:40px 10px;
+    line-height:1.6;
+  }
+  .records-note{
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    color:var(--rose);
+    margin:0 0 14px;
+    line-height:1.5;
+  }
+  .records-list{ display:flex; flex-direction:column; gap:10px; }
+  .record-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    background:var(--surface);
+    border:1px solid var(--hairline);
+    border-radius:14px;
+    padding:14px 16px;
+    cursor:pointer;
+    text-align:left;
+    width:100%;
+    color:var(--text);
+    font-family:'Work Sans', sans-serif;
+    transition:border-color .18s ease, background .18s ease;
+  }
+  .record-row:hover{ border-color:var(--gold); background:rgba(227,168,87,0.07); }
+  .record-info{ display:flex; flex-direction:column; gap:4px; }
+  .record-name{ font-size:15px; font-weight:600; }
+  .record-meta{
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    color:var(--text-muted);
+  }
+  .record-title{
+    font-size:12.5px;
+    color:var(--gold);
+    flex:none;
+    text-align:right;
+    max-width:38%;
+  }
+
+  /* ---------- EMAIL MODAL ---------- */
+  .modal-overlay{
+    position:fixed;
+    inset:0;
+    z-index:50;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(10,7,16,0.72);
+    backdrop-filter:blur(4px);
+    padding:20px;
+  }
+  .modal-overlay.hidden{ display:none; }
+  .modal-card{
+    background:linear-gradient(160deg, var(--surface), var(--surface-2));
+    border:1px solid var(--hairline);
+    border-radius:var(--radius);
+    padding:26px 22px;
+    max-width:380px;
+    width:100%;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,0.75);
+    animation:cardIn .3s ease;
+  }
+  .modal-title{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:22px;
+    margin:0 0 8px;
+  }
+  .modal-sub{
+    color:var(--text-muted);
+    font-size:13.5px;
+    line-height:1.55;
+    margin:0 0 16px;
+  }
+  .modal-actions{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-top:16px;
+  }
+
+  ::selection{ background:var(--gold); color:#251A12; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001s !important; transition-duration:0.001s !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="aura" id="aura"></div>
+
+<div id="app">
+  <div class="shell">
+
+    <div class="topbar">
+      <span class="brand">Zehn</span>
+      <button class="link-btn" id="btn-open-records">Records ↗</button>
+    </div>
+
+    <div class="progress-ticks" id="progress-ticks"></div>
+
+    <!-- START SCREEN -->
+    <main class="screen" id="screen-start">
+      <div class="eyebrow">Choice-Based Personality Test</div>
+      <h1 class="title-hero">Tumhara zehn<br>kya kehta hai?</h1>
+      <p class="subtitle">Har session mein 5 random scenarios, har ek mein ek choice. Answers khud-ba-khud save hotay rahenge — end mein tumhari poori personality profile, strengths aur weaknesses milengi.</p>
+      <div class="meta-row">
+        <span><b id="meta-count">14</b> Questions</span>
+        <span><b>~3</b> Minutes</span>
+      </div>
+      <div class="name-field">
+        <label class="name-label" for="user-name">Apna Naam Likho</label>
+        <input type="text" id="user-name" class="name-input" placeholder="e.g. Ayesha" maxlength="40">
+        <p class="name-hint" id="name-hint">Test shuru karne ke liye naam likhna zaroori hai.</p>
+      </div>
+      <div class="start-actions">
+        <button class="btn btn-primary btn-block" id="btn-start">Test Shuru Karo</button>
+        <button class="btn btn-ghost btn-block hidden" id="btn-resume">Wahin se Jaari Rakho</button>
+        <div class="resume-note hidden" id="resume-note"></div>
+      </div>
+    </main>
+
+    <!-- QUIZ SCREEN -->
+    <main class="screen hidden" id="screen-quiz">
+      <div class="q-count" id="q-count">Question 1 / 14</div>
+      <div class="q-card" id="q-card">
+        <p class="q-text" id="q-text"></p>
+        <div class="options" id="q-options"></div>
+      </div>
+    </main>
+
+    <!-- RECORDS SCREEN -->
+    <main class="screen hidden" id="screen-records">
+      <div class="records-header">
+        <h2>Sab Records</h2>
+        <button class="link-btn" id="btn-records-back">← Wapas</button>
+      </div>
+      <div id="records-list"></div>
+    </main>
+
+    <!-- RESULT SCREEN -->
+    <main class="screen hidden" id="screen-result">
+      <div id="result-content">
+        <div class="result-hero">
+          <p class="result-name" id="result-name"></p>
+          <div class="result-eyebrow" id="result-eyebrow">Overall Personality Profile</div>
+          <h2 class="result-title" id="result-title"></h2>
+          <p class="result-desc" id="result-desc"></p>
+        </div>
+
+        <div class="section">
+          <p class="section-label">Trait Breakdown</p>
+          <div id="trait-bars"></div>
+        </div>
+
+        <div class="section">
+          <p class="section-label">Strengths</p>
+          <div class="sw-grid" id="strengths-list"></div>
+        </div>
+
+        <div class="section">
+          <p class="section-label">Weaknesses</p>
+          <div class="sw-grid" id="weaknesses-list"></div>
+        </div>
+
+        <div class="section">
+          <p class="section-label">Tumhare Answers &amp; Unka Matlab</p>
+          <div class="recap-list" id="recap-list"></div>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn btn-primary btn-block" id="btn-download-pdf">PDF Download Karo</button>
+        <button class="btn btn-ghost btn-block" id="btn-restart">Dobara Test Lo</button>
+        <button class="btn btn-ghost btn-block hidden" id="btn-back-to-records">← Records Par Wapas Jao</button>
+      </div>
+    </main>
+
+  </div>
+
+  <div class="modal-overlay hidden" id="email-modal">
+    <div class="modal-card">
+      <h3 class="modal-title">Apna Email Chodo?</h3>
+      <p class="modal-sub">Agar email nahi likho ge tou bhi koi masla nahi — result agay dikh jayega. Yeh purely optional hai.</p>
+      <input type="email" id="modal-email-input" class="name-input" placeholder="you@gmail.com">
+      <div class="modal-actions">
+        <button class="btn btn-primary btn-block" id="modal-save-email">Save Karo</button>
+        <button class="btn btn-ghost btn-block" id="modal-skip-email">Nahi Deni</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay hidden" id="loading-modal">
+    <div class="modal-card" style="text-align:center;">
+      <p class="modal-title" id="loading-text" style="font-size:19px;">Taiyar ho raha hai…</p>
+      <p class="modal-sub">Thoda intezar karo, Gemini kaam kar raha hai.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+
+  /* ---------------- TRAIT META ---------------- */
+  const TRAITS = {
+    analytical:  { label:"Analytical",   noun:"Strategist", adjective:"Analytical",
+      interpretation:"analytical thinking aur logic-based approach",
+      strength:"Problems ko tor kar dekhna aur patterns pakadna tumhari taaqat hai — tum emotions se pehle facts dekhte ho.",
+      weakness:"Kabhi kabhi zyada sochne lagte ho, aur simple decisions bhi delay ho jate hain.",
+      hue:255 },
+    empathy:     { label:"Empathy",      noun:"Healer", adjective:"Empathetic",
+      interpretation:"doosron ki feelings aur relationships ki qadar",
+      strength:"Log tumhare paas comfortable feel karte hain — tum unki baat sunte ho, judge nahi karte.",
+      weakness:"Doosron ko khush rakhne ke chakkar mein apni khud ki needs peeche reh jati hain.",
+      hue:345 },
+    leadership:  { label:"Leadership",   noun:"Leader", adjective:"Commanding",
+      interpretation:"control aur leadership ki taraf mail",
+      strength:"Mushkil waqt mein tum charge le lete ho — log tumhari clarity aur confidence follow karte hain.",
+      weakness:"Kabhi kabhi control chorna mushkil hota hai, aur doosron ko impatient ya controlling lagte ho.",
+      hue:38 },
+    independence:{ label:"Independence", noun:"Wanderer", adjective:"Independent",
+      interpretation:"apne faislay khud lene ki khwahish",
+      strength:"Tum kisi ke bina bhi apna raasta bana lete ho — self-reliance tumhari sabse badi strength hai.",
+      weakness:"Madad maangna mushkil lagta hai, aur kabhi akela mehsoos kar sakte ho.",
+      hue:205 },
+    risk:        { label:"Risk-taking",  noun:"Challenger", adjective:"Bold",
+      interpretation:"bold aur risk-taking nature",
+      strength:"Opportunity dekhte hi jump kar jate ho — hesitation tumhein rokti nahi.",
+      weakness:"Consequences ko kabhi kabhi underestimate kar dete ho.",
+      hue:15 },
+    security:    { label:"Security",     noun:"Builder", adjective:"Grounded",
+      interpretation:"stability aur security ki need",
+      strength:"Long-term soch aur planning tumhari fitrat hai — tum future ke liye ready rehte ho.",
+      weakness:"Zyada caution kabhi acchay opportunities miss karwa deta hai.",
+      hue:165 },
+    privacy:     { label:"Privacy",      noun:"Observer", adjective:"Private",
+      interpretation:"privacy aur observation pasand karna",
+      strength:"Tum jaldi react nahi karte — pehle observe karte ho, phir samajh kar move karte ho.",
+      weakness:"Feelings andar hi rakh lete ho, jo kabhi kabhi doori bana deta hai.",
+      hue:275 },
+    adventure:   { label:"Adventure",    noun:"Explorer", adjective:"Adventurous",
+      interpretation:"naye tajurbaat aur freedom ki talaash",
+      strength:"Naye experiences se nahi darte — adaptability tumhari taaqat hai.",
+      weakness:"Kabhi bina soche samjhe impulsive decision le lete ho.",
+      hue:28 }
+  };
+
+  /* ---------------- QUESTIONS ---------------- */
+  const QUESTIONS = [
+    { q:"Agar tumhe ek superpower mil sakti ho, tum kya choose karoge?", options:[
+      { text:"Ghaib hona", traits:{privacy:2, independence:1} },
+      { text:"Mind Read karna", traits:{analytical:2, empathy:1} },
+      { text:"Future dekhna", traits:{security:2, analytical:1} },
+      { text:"Time stop karna", traits:{leadership:1, independence:2} }
+    ]},
+    { q:"Kisi bhi jagah instantly pohanchne ka mauka mile...", options:[
+      { text:"Teleportation — kahin bhi nikal jaunga", traits:{adventure:2, independence:1} },
+      { text:"Fly karna, khud udh kar", traits:{adventure:1, risk:1, independence:1} },
+      { text:"Ghar par hi rehna zyada comfortable lagta hai", traits:{security:2, privacy:1} },
+      { text:"Sabko sath le kar ghoomna", traits:{empathy:1, leadership:1, adventure:1} }
+    ]},
+    { q:"Agar unlimited kisi ek cheez ki guarantee mile, kya choose karoge?", options:[
+      { text:"Unlimited money", traits:{security:2, independence:1} },
+      { text:"Unlimited strength", traits:{leadership:1, risk:1} },
+      { text:"Super intelligence", traits:{analytical:2} },
+      { text:"Har kisi ko heal karne ki power", traits:{empathy:2, leadership:1} }
+    ]},
+    { q:"Group project mein tumhara role zyada kya hota hai?", options:[
+      { text:"Plan banata hun aur sabko lead karta hun", traits:{leadership:2} },
+      { text:"Details check karta hun, mistakes dhoondta hun", traits:{analytical:2} },
+      { text:"Sabki feelings aur comfort ka khayal rakhta hun", traits:{empathy:2} },
+      { text:"Apna part akele best tareeqay se kar leta hun", traits:{independence:2} }
+    ]},
+    { q:"Kisi ne tumhara trust todh diya — tum kya karoge?", options:[
+      { text:"Distance bana lo, dobara trust mushkil hai", traits:{privacy:2, security:1} },
+      { text:"Seedha confront karo, baat clear karo", traits:{leadership:1, risk:1} },
+      { text:"Wajah samajhne ki koshish karo, chance do", traits:{empathy:2} },
+      { text:"Move on karo, zyada sochna waqt zaya karna hai", traits:{independence:1, risk:1} }
+    ]},
+    { q:"Naya, unknown challenge saamne aaye tou...", options:[
+      { text:"Excited ho jata hun, turant try karta hun", traits:{risk:2, adventure:1} },
+      { text:"Pehle research aur planning karta hun", traits:{analytical:2, security:1} },
+      { text:"Kisi trusted insaan se advice leta hun", traits:{empathy:1, security:1} },
+      { text:"Observe karta hun, jaldi involve nahi hota", traits:{privacy:2} }
+    ]},
+    { q:"Log tumhare baare mein kya sochtay hain, yeh...", options:[
+      { text:"Bohat matter karta hai", traits:{empathy:1, leadership:1} },
+      { text:"Thora matter karta hai, lekin control nahi karne deta", traits:{security:1, analytical:1} },
+      { text:"Bilkul farq nahi padta, apni marzi se jeeta hun", traits:{independence:2} },
+      { text:"Main khud ko unse chupata hun, judge hona pasand nahi", traits:{privacy:2} }
+    ]},
+    { q:"Stressful situation mein tumhara natural response...", options:[
+      { text:"Control lena, decisions lena shuru kar dena", traits:{leadership:2} },
+      { text:"Andar hi andar process karna, kam bolna", traits:{privacy:2} },
+      { text:"Kisi apne se baat karna, support dhoondna", traits:{empathy:2} },
+      { text:"Solution socho, emotions baad mein", traits:{analytical:2} }
+    ]},
+    { q:"Never aging ki power mil jaye tou kya karoge?", options:[
+      { text:"Zyada se zyada naye experiences collect karunga", traits:{adventure:2} },
+      { text:"Long-term plans aur legacy banaunga", traits:{security:1, leadership:1} },
+      { text:"Apnon ke sath zyada waqt bitaunga", traits:{empathy:2} },
+      { text:"Sab kuch seekhne mein lagaunga, knowledge barhaunga", traits:{analytical:2} }
+    ]},
+    { q:"Kisi ko convince karne ki exceptional ability mile...", options:[
+      { text:"Logon ko sahi direction mein lead karunga", traits:{leadership:2} },
+      { text:"Apni privacy aur boundaries protect karunga", traits:{privacy:1, independence:1} },
+      { text:"Logon ki madad aur unka bhala karunga", traits:{empathy:2} },
+      { text:"Naye experiences aur opportunities create karunga", traits:{adventure:1, risk:1} }
+    ]},
+    { q:"Bara financial risk lena ho — loss bhi ho sakta hai, bara fayda bhi...", options:[
+      { text:"Turant le lunga, opportunity miss nahi karni", traits:{risk:2} },
+      { text:"Pehle numbers aur data dekhunga", traits:{analytical:2} },
+      { text:"Safe rahunga, stability zyada important hai", traits:{security:2} },
+      { text:"Kisi trusted advisor se puchunga", traits:{empathy:1, security:1} }
+    ]},
+    { q:"Har kisi ka secret jaanne ki ability mil jaye...", options:[
+      { text:"Sirf apni curiosity satisfy karunga, kisi ko nahi bataunga", traits:{privacy:2, analytical:1} },
+      { text:"Logon ki madad ke liye use karunga", traits:{empathy:2} },
+      { text:"Advantage aur leadership ke liye use karunga", traits:{leadership:2} },
+      { text:"Interesting lagta hai, lekin use nahi karunga", traits:{adventure:1, independence:1} }
+    ]},
+    { q:"Apni free time mein tumhe zyada kya pasand hai?", options:[
+      { text:"Naya kuch seekhna ya explore karna", traits:{analytical:1, adventure:1} },
+      { text:"Doston/family ke sath waqt bitana", traits:{empathy:2} },
+      { text:"Akele apne kaam mein busy rehna", traits:{independence:2} },
+      { text:"Future ke goals plan karna", traits:{security:2, leadership:1} }
+    ]},
+    { q:"Agar kisi bare kaam mein failure ho jaye...", options:[
+      { text:"Turant dobara try karunga, rukna nahi", traits:{risk:1, leadership:1} },
+      { text:"Wajah analyze karunga, kya galat hua", traits:{analytical:2} },
+      { text:"Apnon se support lunga pehle", traits:{empathy:2} },
+      { text:"Thora waqt akele process karunga", traits:{privacy:1, independence:1} }
+    ]},
+    { q:"Kisi party mein tumhara favorite corner...", options:[
+      { text:"Center mein sab se baat karna", traits:{leadership:1, empathy:1} },
+      { text:"Ek do close dost ke sath baithna", traits:{empathy:1, privacy:1} },
+      { text:"Naye logon se milna aur explore karna", traits:{adventure:2} },
+      { text:"Jaldi nikal jana, akela waqt behtar hai", traits:{privacy:2, independence:1} }
+    ]},
+    { q:"Agar ek din ke liye invisible ho jao...", options:[
+      { text:"Logon ko observe karunga, kya baat karte hain", traits:{privacy:2, analytical:1} },
+      { text:"Kisi ki madad chup ke karunga", traits:{empathy:2} },
+      { text:"Adventure karunga, jahan chahun waha jaunga", traits:{adventure:2} },
+      { text:"Kisi important jagah ka secret jaan lunga", traits:{analytical:1, leadership:1} }
+    ]},
+    { q:"Naya sheher shift hona pare bina warning ke...", options:[
+      { text:"Excited hota hun, naya start", traits:{adventure:2, risk:1} },
+      { text:"Pehle plan banata hun, sab arrange karta hun", traits:{security:2, analytical:1} },
+      { text:"Apnon ko sath le jaana chahta hun", traits:{empathy:2} },
+      { text:"Akele bhi manage kar lunga, koi masla nahi", traits:{independence:2} }
+    ]},
+    { q:"Team mein kisi ne galti ki jiski wajah se sab ka kaam ruk gaya...", options:[
+      { text:"Turant solution dhoondta hun, blame baad mein", traits:{leadership:1, analytical:1} },
+      { text:"Us insaan ko samjhata hun, judge nahi karta", traits:{empathy:2} },
+      { text:"Apna kaam separate kar leta hun", traits:{independence:2} },
+      { text:"Situation observe karta hun pehle", traits:{privacy:2} }
+    ]},
+    { q:"Agar tumhe pata chale kisi ne tumhare baare mein jhoot bola...", options:[
+      { text:"Seedha samne jaakar puchta hun", traits:{leadership:1, risk:1} },
+      { text:"Andar hi andar hurt hota hun, kam bolta hun", traits:{privacy:2} },
+      { text:"Wajah samajhne ki koshish karta hun", traits:{empathy:2} },
+      { text:"Ignore karta hun, farq nahi padta", traits:{independence:2} }
+    ]},
+    { q:"Weekend pe perfect din kaisa hoga?", options:[
+      { text:"Kuch naya explore karna", traits:{adventure:2} },
+      { text:"Ghar pe rest aur planning", traits:{security:2} },
+      { text:"Family/dost ke sath waqt bitana", traits:{empathy:2} },
+      { text:"Koi naya skill seekhna", traits:{analytical:2} }
+    ]},
+    { q:"Career mein ek bara decision lena ho (job switch)...", options:[
+      { text:"Turant risk le lunga, growth zaroori hai", traits:{risk:2} },
+      { text:"Sab pros/cons list karunga", traits:{analytical:2} },
+      { text:"Family se discuss karunga", traits:{empathy:1, security:1} },
+      { text:"Apni gut feeling follow karunga akele", traits:{independence:2} }
+    ]},
+    { q:"Kisi competition mein haar jao tou...", options:[
+      { text:"Analyze karunga kya galat hua", traits:{analytical:2} },
+      { text:"Dobara try karunga fauran", traits:{risk:1, leadership:1} },
+      { text:"Kisi se baat karke process karunga", traits:{empathy:2} },
+      { text:"Akele thora waqt loonga", traits:{privacy:1, independence:1} }
+    ]},
+    { q:"Agar koi tumhe unfair criticize kare...", options:[
+      { text:"Fauran clarify karunga", traits:{leadership:1, risk:1} },
+      { text:"Ignore karunga, apna kaam jaari rakhunga", traits:{independence:2} },
+      { text:"Soch mein pad jaunga, kya sach mein aisa hai", traits:{privacy:1, analytical:1} },
+      { text:"Hurt feel hoga, kisi se share karunga", traits:{empathy:2} }
+    ]},
+    { q:"Tumhare liye success ka matlab kya hai?", options:[
+      { text:"Financial security aur stability", traits:{security:2} },
+      { text:"Logon ki zindagi mein farq dalna", traits:{empathy:2} },
+      { text:"Sabse aage hona, competition win karna", traits:{leadership:1, risk:1} },
+      { text:"Apni azaadi aur control", traits:{independence:2} }
+    ]},
+    { q:"Ek raaz pata chale jo kisi ko nuksan pohcha sakta hai...", options:[
+      { text:"Chup rahunga, apne paas rakhunga", traits:{privacy:2} },
+      { text:"Jisay nuksan ho sakta hai usay bata dunga", traits:{empathy:2} },
+      { text:"Situation ko control karne ki koshish karunga", traits:{leadership:2} },
+      { text:"Facts pehle verify karunga", traits:{analytical:2} }
+    ]},
+    { q:"Naye log tumhe kaisay describe karte hain?", options:[
+      { text:"Confident aur decisive", traits:{leadership:2} },
+      { text:"Thoughtful aur caring", traits:{empathy:2} },
+      { text:"Mysterious, kam khulta hai", traits:{privacy:2} },
+      { text:"Adventurous aur spontaneous", traits:{adventure:2} }
+    ]},
+    { q:"Agar ek din ke liye kisi cheez ka fear na ho...", options:[
+      { text:"Bara risk lunga jo hamesha se darta tha", traits:{risk:2} },
+      { text:"Naye jagah akele explore karunga", traits:{adventure:1, independence:1} },
+      { text:"Apne feelings kisi ko openly bata dunga", traits:{empathy:2} },
+      { text:"Bara decision jaldi le lunga", traits:{leadership:1, analytical:1} }
+    ]},
+    { q:"Kisi ne madad mangi lekin tumhara khud ka kaam pending hai...", options:[
+      { text:"Pehle unki madad karunga", traits:{empathy:2} },
+      { text:"Apna kaam pehle complete karunga", traits:{independence:1, security:1} },
+      { text:"Dono ko balance karne ka plan banaunga", traits:{analytical:2} },
+      { text:"Depend karta hai kitna zaroori hai — quick judge karunga", traits:{leadership:1, risk:1} }
+    ]}
+  ];
+
+  const SESSION_LENGTH = 5;
+  // Google Apps Script Web App URL (Deploy > New deployment > Web app).
+  // Yahan apna "/exec" wala URL paste karo — jab tak yeh set nahi hota, app localStorage per-device fallback use karta rahega.
+  const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbx0bqkYAjLG5K7bLpWxKUkVikjKJ9QaFd7aF_B4xQgIHsTv7N8k1kdCNaOotFv2a8cB/exec";
+  const STATE_VERSION = 4;
+  const letters = ["A","B","C","D","E"];
+
+  /* ---------------- STATE ---------------- */
+  const STORAGE_KEY = "zehn_quiz_state_v4";
+  let state = loadState();
+  let currentReportName = "";
+  let lastRecordDate = null;
+
+  function shuffledIndices(n){
+    const arr = Array.from({length:n}, (_,i) => i);
+    for(let i=arr.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [arr[i],arr[j]] = [arr[j],arr[i]];
+    }
+    return arr;
+  }
+  function pickLocalQuestions(count){
+    return shuffledIndices(QUESTIONS.length).slice(0, count).map(i => QUESTIONS[i]);
+  }
+  function newSession(name, generatedQuestions){
+    const usedGemini = Array.isArray(generatedQuestions) && generatedQuestions.length === SESSION_LENGTH;
+    const sessionQuestions = usedGemini ? generatedQuestions : pickLocalQuestions(SESSION_LENGTH);
+    return {
+      version: STATE_VERSION,
+      userName: name || "",
+      source: usedGemini ? "gemini" : "local",
+      sessionQuestions: sessionQuestions,
+      optionOrders: sessionQuestions.map(q => shuffledIndices(q.options.length)),
+      answers: {},
+      finished: false,
+      recorded: false,
+      geminiAnalysis: null
+    };
+  }
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return newSession();
+      const parsed = JSON.parse(raw);
+      if(parsed && parsed.version === STATE_VERSION && Array.isArray(parsed.sessionQuestions) && Array.isArray(parsed.optionOrders)){
+        return parsed;
+      }
+    }catch(e){}
+    return newSession();
+  }
+  function saveState(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  /* ---------------- GEMINI (via Apps Script proxy — key never touches the browser) ---------------- */
+  function isSheetConfigured(){
+    return SHEET_API_URL && SHEET_API_URL.indexOf("PASTE_YOUR") === -1;
+  }
+
+  async function postToBackend(payload, timeoutMs){
+    if(!isSheetConfigured()) return null;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs || 20000);
+    try{
+      const res = await fetch(SHEET_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      });
+      clearTimeout(timer);
+      if(!res.ok) return null;
+      return await res.json();
+    }catch(e){
+      clearTimeout(timer);
+      return null;
+    }
+  }
+
+  async function fetchGeneratedQuestions(count){
+    const data = await postToBackend({ type:"generate_questions", count: count }, 25000);
+    if(data && Array.isArray(data.questions) && data.questions.length >= count){
+      return data.questions.slice(0, count);
+    }
+    return null; // caller falls back to the local question bank
+  }
+
+  async function fetchAnalysis(name, qa){
+    const data = await postToBackend({ type:"analyze", name: name, qa: qa }, 20000);
+    if(data && typeof data.analysis === "string" && data.analysis){
+      return data;
+    }
+    return null; // caller falls back to the local computed description
+  }
+
+  /* ---------------- DOM REFS ---------------- */
+  const screenStart  = document.getElementById("screen-start");
+  const screenQuiz   = document.getElementById("screen-quiz");
+  const screenResult = document.getElementById("screen-result");
+  const screenRecords = document.getElementById("screen-records");
+  const progressTicks = document.getElementById("progress-ticks");
+  const auraEl = document.getElementById("aura");
+  const metaCount = document.getElementById("meta-count");
+  metaCount.textContent = SESSION_LENGTH;
+
+  buildProgressTicks();
+
+  const nameInput = document.getElementById("user-name");
+  const nameHint = document.getElementById("name-hint");
+  if(state.userName) nameInput.value = state.userName;
+
+  function showLoading(text){
+    document.getElementById("loading-text").textContent = text;
+    document.getElementById("loading-modal").classList.remove("hidden");
+  }
+  function hideLoading(){
+    document.getElementById("loading-modal").classList.add("hidden");
+  }
+
+  const answeredCount = Object.keys(state.answers).length;
+  if(state.finished){
+    goToScreen("result");
+    showResult();
+  } else if(answeredCount > 0){
+    document.getElementById("btn-resume").classList.remove("hidden");
+    document.getElementById("resume-note").classList.remove("hidden");
+    document.getElementById("resume-note").textContent =
+      answeredCount + " / " + SESSION_LENGTH + " sawalon ke jawab pehle se save hain.";
+  }
+
+  document.getElementById("btn-start").addEventListener("click", async () => {
+    const name = nameInput.value.trim();
+    if(!name){
+      nameInput.classList.add("error");
+      nameHint.classList.add("show");
+      nameInput.focus();
+      return;
+    }
+    nameInput.classList.remove("error");
+    nameHint.classList.remove("show");
+
+    showLoading("Sawal taiyar ho rahe hain…");
+    const generated = await fetchGeneratedQuestions(SESSION_LENGTH);
+    hideLoading();
+
+    state = newSession(name, generated);
+    saveState();
+    buildProgressTicks();
+    goToScreen("quiz");
+    renderQuestion(0);
+  });
+  nameInput.addEventListener("input", () => {
+    nameInput.classList.remove("error");
+    nameHint.classList.remove("show");
+  });
+  document.getElementById("btn-resume").addEventListener("click", () => {
+    goToScreen("quiz");
+    renderQuestion(nextUnansweredIndex());
+  });
+  document.getElementById("btn-restart").addEventListener("click", () => {
+    state = newSession(nameInput.value.trim());
+    saveState();
+    buildProgressTicks();
+    goToScreen("start");
+    document.getElementById("btn-resume").classList.add("hidden");
+    document.getElementById("resume-note").classList.add("hidden");
+  });
+  document.getElementById("btn-download-pdf").addEventListener("click", downloadPDF);
+
+  function goToScreen(name){
+    screenStart.classList.add("hidden");
+    screenQuiz.classList.add("hidden");
+    screenResult.classList.add("hidden");
+    screenRecords.classList.add("hidden");
+    if(name === "start") screenStart.classList.remove("hidden");
+    if(name === "quiz") screenQuiz.classList.remove("hidden");
+    if(name === "result") screenResult.classList.remove("hidden");
+    if(name === "records") screenRecords.classList.remove("hidden");
+  }
+
+  function nextUnansweredIndex(){
+    for(let i=0;i<SESSION_LENGTH;i++){
+      if(state.answers[i] === undefined) return i;
+    }
+    return SESSION_LENGTH - 1;
+  }
+
+  function buildProgressTicks(){
+    progressTicks.innerHTML = "";
+    for(let i=0;i<SESSION_LENGTH;i++){
+      const t = document.createElement("div");
+      t.className = "tick";
+      t.dataset.index = i;
+      progressTicks.appendChild(t);
+    }
+  }
+  function updateProgressTicks(current){
+    [...progressTicks.children].forEach((t, i) => {
+      t.classList.toggle("done", state.answers[i] !== undefined);
+      t.classList.toggle("current", i === current);
+    });
+  }
+
+  function renderQuestion(index){
+    const question = state.sessionQuestions[index];
+    document.getElementById("q-count").textContent = "Question " + (index+1) + " / " + SESSION_LENGTH;
+    document.getElementById("q-text").textContent = question.q;
+    updateProgressTicks(index);
+
+    const optWrap = document.getElementById("q-options");
+    optWrap.innerHTML = "";
+    const order = state.optionOrders[index];
+    order.forEach((origIdx, displaySlot) => {
+      const opt = question.options[origIdx];
+      const btn = document.createElement("button");
+      btn.className = "option";
+      if(state.answers[index] === origIdx) btn.classList.add("selected");
+      btn.innerHTML = '<span class="opt-tag">' + letters[displaySlot] + '</span><span>' + opt.text + '</span>';
+      btn.addEventListener("click", () => selectOption(index, origIdx));
+      optWrap.appendChild(btn);
+    });
+
+    updateAura(index);
+
+    const card = document.getElementById("q-card");
+    card.style.animation = "none";
+    void card.offsetWidth;
+    card.style.animation = "";
+  }
+
+  function selectOption(qIndex, oIndex){
+    state.answers[qIndex] = oIndex;
+    saveState();
+    updateProgressTicks(qIndex);
+
+    const nextIndex = qIndex + 1;
+    setTimeout(async () => {
+      if(nextIndex < SESSION_LENGTH){
+        renderQuestion(nextIndex);
+      } else {
+        state.finished = true;
+        saveState();
+        await finishTest();
+      }
+    }, 220);
+  }
+
+  async function finishTest(){
+    showLoading("Tumhari profile taiyar ho rahi hai…");
+    const qa = state.sessionQuestions.map((q, qi) => ({
+      q: q.q,
+      a: (q.options[state.answers[qi]] || {}).text || ""
+    }));
+    state.geminiAnalysis = await fetchAnalysis(state.userName, qa);
+    hideLoading();
+
+    if(!state.recorded){
+      recordHistory();
+      state.recorded = true;
+    }
+    saveState();
+    openEmailModal();
+  }
+
+  function updateAura(qIndex){
+    const scores = tallyScores(qIndex);
+    const sorted = Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+    const topHue = sorted[0] && sorted[0][1] > 0 ? TRAITS[sorted[0][0]].hue : 255;
+    const secondHue = sorted[1] && sorted[1][1] > 0 ? TRAITS[sorted[1][0]].hue : 345;
+    auraEl.style.setProperty("--aura-hue", topHue);
+    auraEl.style.setProperty("--aura-hue2", secondHue);
+  }
+
+  function tallyScores(uptoIndex){
+    const scores = {};
+    Object.keys(TRAITS).forEach(k => scores[k] = 0);
+    Object.keys(state.answers).forEach(qi => {
+      if(uptoIndex !== undefined && Number(qi) > uptoIndex) return;
+      const question = state.sessionQuestions[qi];
+      if(!question || !question.options) return;
+      const opt = question.options[state.answers[qi]];
+      if(!opt) return;
+      Object.entries(opt.traits || {}).forEach(([k,v]) => { if(scores[k] !== undefined) scores[k] += v; });
+    });
+    return scores;
+  }
+
+  /* ---------------- RESULTS ---------------- */
+  function showResult(){
+    renderReport(state.userName, tallyScores(), state.sessionQuestions, state.answers, state.geminiAnalysis);
+    document.getElementById("btn-restart").classList.remove("hidden");
+    document.getElementById("btn-back-to-records").classList.add("hidden");
+  }
+
+  function renderReport(userName, scores, sessionQuestions, answers, geminiAnalysis){
+    currentReportName = userName || "";
+    const sorted = Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+    const top = sorted[0][0];
+    const second = sorted[1][0];
+
+    updateAuraFinal(top, second);
+
+    document.getElementById("result-name").textContent = userName || "";
+
+    const computedTitle = TRAITS[top].adjective + " " + TRAITS[second].noun;
+    const computedDesc =
+      "Tum " + TRAITS[top].adjective.toLowerCase() + " instincts ke sath aage badhte ho, jinhe " +
+      TRAITS[second].adjective.toLowerCase() + " streak balance karti hai. " +
+      TRAITS[top].strength + " " + TRAITS[second].strength;
+
+    const hasGemini = geminiAnalysis && typeof geminiAnalysis.analysis === "string" && geminiAnalysis.analysis;
+    document.getElementById("result-title").textContent = (hasGemini && geminiAnalysis.title) ? geminiAnalysis.title : computedTitle;
+    document.getElementById("result-desc").textContent = hasGemini ? geminiAnalysis.analysis : computedDesc;
+    document.getElementById("result-eyebrow").textContent = hasGemini ? "Gemini ka Personality Analysis" : "Overall Personality Profile";
+
+    const maxScore = Math.max(1, sorted[0][1]);
+    const barsWrap = document.getElementById("trait-bars");
+    barsWrap.innerHTML = "";
+    sorted.forEach(([key, val]) => {
+      const pct = Math.round((val / maxScore) * 100);
+      const row = document.createElement("div");
+      row.className = "trait-row";
+      row.innerHTML =
+        '<div class="trait-row-top"><span>' + TRAITS[key].label + '</span><span class="val">' + val + ' pts</span></div>' +
+        '<div class="trait-bar-track"><div class="trait-bar-fill" style="width:0%"></div></div>';
+      barsWrap.appendChild(row);
+      requestAnimationFrame(() => {
+        row.querySelector(".trait-bar-fill").style.width = pct + "%";
+      });
+    });
+
+    const strengthsWrap = document.getElementById("strengths-list");
+    strengthsWrap.innerHTML = "";
+    sorted.slice(0,3).forEach(([key]) => {
+      const card = document.createElement("div");
+      card.className = "sw-card strength";
+      card.innerHTML = '<div class="sw-kicker">' + TRAITS[key].label + '</div><p>' + TRAITS[key].strength + '</p>';
+      strengthsWrap.appendChild(card);
+    });
+
+    const weaknessesWrap = document.getElementById("weaknesses-list");
+    weaknessesWrap.innerHTML = "";
+    sorted.slice(0,2).forEach(([key]) => {
+      const card = document.createElement("div");
+      card.className = "sw-card weakness";
+      card.innerHTML = '<div class="sw-kicker">' + TRAITS[key].label + '</div><p>' + TRAITS[key].weakness + '</p>';
+      weaknessesWrap.appendChild(card);
+    });
+
+    const recapWrap = document.getElementById("recap-list");
+    recapWrap.innerHTML = "";
+    (sessionQuestions || []).forEach((question, qi) => {
+      const chosenIndex = answers[qi];
+      if(chosenIndex === undefined) return;
+      if(!question || typeof question !== "object" || !Array.isArray(question.options)) return; // legacy/malformed guard
+      const opt = question.options[chosenIndex];
+      if(!opt) return;
+      const meaning = Object.keys(opt.traits || {}).map(k => TRAITS[k] ? TRAITS[k].interpretation : k).join(" + ");
+      const item = document.createElement("div");
+      item.className = "recap-item";
+      item.innerHTML =
+        '<p class="recap-q">' + (qi+1) + '. ' + question.q + '</p>' +
+        '<p class="recap-a">' + opt.text + '</p>' +
+        '<p class="recap-meaning">Matlab: ' + meaning + '</p>';
+      recapWrap.appendChild(item);
+    });
+
+    return { title: computedTitle, top, second };
+  }
+
+  function updateAuraFinal(top, second){
+    auraEl.style.setProperty("--aura-hue", TRAITS[top].hue);
+    auraEl.style.setProperty("--aura-hue2", TRAITS[second].hue);
+  }
+
+  /* ---------------- HISTORY (all test-takers) ---------------- */
+  const HISTORY_KEY = "zehn_test_history_v1";
+
+  function recordHistory(){
+    const scores = tallyScores();
+    const record = {
+      name: state.userName || "Unknown",
+      date: new Date().toISOString(),
+      scores: scores,
+      sessionQuestions: state.sessionQuestions,
+      answers: state.answers,
+      analysis: state.geminiAnalysis || null
+    };
+    lastRecordDate = record.date;
+
+    // Local fallback copy — always saved, so nothing is lost even if the sheet is unreachable.
+    try{
+      const raw = localStorage.getItem(HISTORY_KEY);
+      const history = raw ? JSON.parse(raw) : [];
+      history.push(record);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    }catch(e){}
+
+    // Central copy — sent to the Google Sheet so it survives even if this device's storage is cleared.
+    if(isSheetConfigured()){
+      fetch(SHEET_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(record)
+      }).catch(function(){ /* silently keep the local fallback copy */ });
+    }
+  }
+
+  /* ---------------- EMAIL MODAL (shown right after finishing a test) ---------------- */
+  function openEmailModal(){
+    document.getElementById("modal-email-input").value = "";
+    const btn = document.getElementById("modal-save-email");
+    btn.textContent = "Save Karo";
+    btn.disabled = false;
+    document.getElementById("email-modal").classList.remove("hidden");
+  }
+
+  function closeEmailModalAndShowResult(){
+    document.getElementById("email-modal").classList.add("hidden");
+    goToScreen("result");
+    showResult();
+  }
+
+  document.getElementById("modal-skip-email").addEventListener("click", closeEmailModalAndShowResult);
+
+  document.getElementById("modal-save-email").addEventListener("click", () => {
+    const input = document.getElementById("modal-email-input");
+    const email = input.value.trim();
+    const btn = document.getElementById("modal-save-email");
+
+    if(!email || !isSheetConfigured() || !lastRecordDate){
+      closeEmailModalAndShowResult();
+      return;
+    }
+
+    btn.textContent = "Save ho raha hai…";
+    btn.disabled = true;
+
+    fetch(SHEET_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        type: "email_update",
+        date: lastRecordDate,
+        name: state.userName,
+        email: email
+      })
+    }).catch(function(){ /* keep going either way — email save is best-effort */ })
+      .then(closeEmailModalAndShowResult);
+  });
+
+  function loadHistory(){
+    try{
+      const raw = localStorage.getItem(HISTORY_KEY);
+      return raw ? JSON.parse(raw) : [];
+    }catch(e){ return []; }
+  }
+
+  function getArchetypeTitle(scores){
+    const sorted = Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+    return TRAITS[sorted[0][0]].adjective + " " + TRAITS[sorted[1][0]].noun;
+  }
+
+  function formatDate(iso){
+    try{
+      const d = new Date(iso);
+      return d.toLocaleDateString("en-GB", { day:"2-digit", month:"short", year:"numeric" }) +
+        " · " + d.toLocaleTimeString("en-GB", { hour:"2-digit", minute:"2-digit" });
+    }catch(e){ return ""; }
+  }
+
+  async function renderRecordsList(){
+    const listWrap = document.getElementById("records-list");
+    listWrap.innerHTML = '<p class="records-empty">Records load ho rahe hain…</p>';
+
+    let history = [];
+    let source = "local";
+
+    if(isSheetConfigured()){
+      try{
+        const res = await fetch(SHEET_API_URL, { method:"GET" });
+        if(res.ok){
+          history = await res.json();
+          source = "sheet";
+        }
+      }catch(e){ /* fall through to local */ }
+    }
+
+    if(source === "local"){
+      history = loadHistory();
+    }
+
+    listWrap.innerHTML = "";
+
+    if(!isSheetConfigured()){
+      const note = document.createElement("p");
+      note.className = "records-note";
+      note.textContent = "Central sheet abhi connect nahi hai — yeh sirf is device ka data dikha raha hai.";
+      listWrap.appendChild(note);
+    }
+
+    if(history.length === 0){
+      const empty = document.createElement("p");
+      empty.className = "records-empty";
+      empty.textContent = "Abhi tak koi record nahi hai. Jab log test complete karenge, unka summary yahan aayega.";
+      listWrap.appendChild(empty);
+      return;
+    }
+
+    const rows = document.createElement("div");
+    rows.className = "records-list";
+    history.slice().reverse().forEach((record) => {
+      const row = document.createElement("button");
+      row.className = "record-row";
+      row.innerHTML =
+        '<span class="record-info">' +
+          '<span class="record-name">' + (record.name || "Unknown") + '</span>' +
+          '<span class="record-meta">' + formatDate(record.date) + (record.email ? " · " + record.email : "") + '</span>' +
+        '</span>' +
+        '<span class="record-title">' + getArchetypeTitle(record.scores) + '</span>';
+      row.addEventListener("click", () => viewRecord(record));
+      rows.appendChild(row);
+    });
+    listWrap.appendChild(rows);
+  }
+
+  function viewRecord(record){
+    renderReport(record.name, record.scores, record.sessionQuestions, record.answers, record.analysis);
+    document.getElementById("btn-restart").classList.add("hidden");
+    document.getElementById("btn-back-to-records").classList.remove("hidden");
+    goToScreen("result");
+  }
+
+  document.getElementById("btn-open-records").addEventListener("click", () => {
+    renderRecordsList();
+    goToScreen("records");
+  });
+  document.getElementById("btn-records-back").addEventListener("click", () => {
+    goToScreen("start");
+  });
+  document.getElementById("btn-back-to-records").addEventListener("click", () => {
+    renderRecordsList();
+    goToScreen("records");
+  });
+
+  /* ---------------- PDF DOWNLOAD ---------------- */
+  async function downloadPDF(){
+    const btn = document.getElementById("btn-download-pdf");
+    const target = document.getElementById("result-content");
+    const originalLabel = btn.textContent;
+    btn.textContent = "Taiyar ho raha hai...";
+    btn.disabled = true;
+    try{
+      const canvas = await html2canvas(target, {
+        backgroundColor: "#181222",
+        scale: 2,
+        useCORS: true
+      });
+      const imgData = canvas.toDataURL("image/png");
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF("p", "pt", "a4");
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const imgWidth = pageWidth;
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      let heightLeft = imgHeight;
+      let position = 0;
+
+      pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+
+      while(heightLeft > 0){
+        position = heightLeft - imgHeight;
+        pdf.addPage();
+        pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+      }
+
+      const safeName = (currentReportName || "personality").replace(/[^a-zA-Z0-9\-_]+/g, "-");
+      pdf.save(safeName + "-personality-profile.pdf");
+    }catch(e){
+      alert("PDF banane mein masla hua, dobara try karo.");
+    }finally{
+      btn.textContent = originalLabel;
+      btn.disabled = false;
+    }
+  }
+
+})();
+</script>
+</body>
+</html>
